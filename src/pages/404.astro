@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { url } from '../lib/paths';
+---
+<Base title="Page not found" description="Find your way back to Aymen Gharbi’s portfolio." path="404" noindex>
+  <PageIntro label="404" title="Page not found" description="The address may have changed. You can return home or browse the project catalogue.">
+    <div class="actions"><a class="button primary" href={url()}>Return home</a><a class="button" href={url('projects')}>Browse projects</a></div>
+  </PageIntro>
+</Base>

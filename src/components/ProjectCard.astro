@@ -1,0 +1,24 @@
+---
+import type { Work } from '../data/work';
+import { workPath } from '../data/work';
+import { url } from '../lib/paths';
+import ExternalLink from './ExternalLink.astro';
+import Tags from './Tags.astro';
+import WorkArt from './WorkArt.astro';
+interface Props { item: Work; featured?: boolean; }
+const { item, featured = false } = Astro.props;
+---
+<article class:list={['project-card', {featured}]} data-project data-domain={item.domain} data-tech={JSON.stringify(item.tech)} data-search={[item.title,item.summary,item.domain,...item.tech].join(' ').toLowerCase()}>
+  <WorkArt slug={item.slug} />
+  <div class="card-copy">
+    <p class="eyebrow">{item.domain}</p>
+    <h3><a href={url(workPath(item))}>{item.title}</a></h3>
+    <p>{item.summary}</p>
+    <Tags items={item.tech} />
+    <div class="link-group card-links">
+      <a href={url(workPath(item))} aria-label={'Read case study: ' + item.title}>Case study</a>
+      {item.repository && <ExternalLink href={item.repository} aria-label={'GitHub repository: ' + item.title}>GitHub</ExternalLink>}
+      {item.demo && <ExternalLink href={item.demo} aria-label={'Open external demo: ' + item.title}>External demo</ExternalLink>}
+    </div>
+  </div>
+</article>

@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { additional, projects } from '../../data/work';
+
+const catalogue = [...projects, ...additional];
+const domains = [...new Set(catalogue.map(project => project.domain))].sort();
+const technologies = [...new Set(catalogue.flatMap(project => project.tech))].sort((a,b) => a.localeCompare(b, 'en'));
+---
+<Base title="Projects" description="Search and filter Aymen Gharbi’s security research, cloud infrastructure, programming and telecommunications projects." path="projects">
+  <PageIntro title="Project explorer" description="Explore research, defensive engineering and software projects by domain or technology." />
+  <div class="shell page-body" data-catalogue>
+    <form class="filter-bar" role="search" aria-label="Filter projects" data-filters inert>
+      <div class="filter-field"><label for="project-search">Search projects</label><input id="project-search" name="search" type="search" placeholder="e.g. incident response" /></div>
+      <div class="filter-field"><label for="project-domain">Domain</label><select id="project-domain" name="domain"><option value="">All domains</option>{domains.map(domain => <option>{domain}</option>)}</select></div>
+      <div class="filter-field"><label for="project-tech">Technology</label><select id="project-tech" name="technology"><option value="">All technologies</option>{technologies.map(technology => <option>{technology}</option>)}</select></div>
+      <button type="reset">Reset filters</button>
+    </form>
+    <noscript><p class="filter-status">Enable JavaScript to filter projects. All projects are listed below.</p></noscript>
+    <p class="filter-status meta" aria-live="polite" data-result-count>{catalogue.length} projects shown</p>
+    <p class="empty" data-empty hidden>No projects match these filters. Try another search or reset the filters.</p>
+    <section data-project-group aria-labelledby="featured-heading">
+      <div class="section-head"><h2 id="featured-heading">Featured projects</h2></div>
+      <div class="project-grid">{projects.map(project => <ProjectCard item={project} />)}</div>
+    </section>
+    <section class="catalogue-extra" data-project-group aria-labelledby="additional-heading">
+      <div class="section-head"><h2 id="additional-heading">Additional projects</h2></div>
+      <div class="project-grid">{additional.map(project => <ProjectCard item={project} />)}</div>
+    </section>
+  </div>
+</Base>
+<script>
+  const catalogue = document.querySelector('[data-catalogue]');
+  const form = catalogue?.querySelector<HTMLFormElement>('[data-filters]');
+  const status = catalogue?.querySelector('[data-result-count]');
+  const empty = catalogue?.querySelector<HTMLElement>('[data-empty]');
+  if (form && catalogue && status && empty) {
+    const groups = Array.from(catalogue.querySelectorAll<HTMLElement>('[data-project-group]'));
+    const cards = Array.from(catalogue.querySelectorAll<HTMLElement>('[data-project]'));
+    const technologies = cards.map(card => JSON.parse(card.dataset.tech ?? '[]') as string[]);
+    const apply = () => {
+      const values = new FormData(form);
+      const terms = String(values.get('search')).trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const domain = String(values.get('domain'));
+      const technology = String(values.get('technology'));
+      let count = 0;
+      cards.forEach((card, index) => {
+        const matches = (!domain || card.dataset.domain === domain) &&
+          (!technology || technologies[index].includes(technology)) &&
+          terms.every(term => card.dataset.search?.includes(term));
+        card.hidden = !matches;
+        if (matches) count++;
+      });
+      groups.forEach(group => { group.hidden = !group.querySelector('[data-project]:not([hidden])'); });
+      empty.hidden = count !== 0;
+      status.textContent = count === 1 ? '1 project shown' : count + ' projects shown';
+    };
+    form.inert = false;
+    form.addEventListener('submit', event => { event.preventDefault(); apply(); });
+    form.addEventListener('input', apply);
+    form.addEventListener('change', apply);
+    form.addEventListener('reset', () => requestAnimationFrame(apply));
+    apply();
+  }
+</script>

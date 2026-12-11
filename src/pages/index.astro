@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import Circuit from '../components/Circuit.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Capabilities from '../components/Capabilities.astro';
+import { url } from '../lib/paths';
+import { github, linkedin, professionalTitle, projects, signature, studentStatus } from '../data/work';
+---
+<Base title="Home" description="Aymen Gharbi’s security engineering portfolio, featuring identity exposure analysis, alert correlation research, cloud defense and incident response." path="">
+  <section class="shell hero" id="home" aria-labelledby="identity"><span id="about" class="sr-only">About Aymen Gharbi</span>
+    <div class="hero-copy">
+      <p class="eyebrow hero-label">Security Engineering Lab</p>
+      <h1 id="identity">Aymen<br /><em>Gharbi</em></h1>
+      <p class="hero-role">{professionalTitle}</p>
+      <p class="hero-status">{studentStatus}</p>
+      <p class="hero-value">I build and test security tools that make identity exposure, network behavior, and incident evidence easier to understand.</p>
+      <div class="actions hero-actions">
+        <a class="button primary" href="#projects">Explore my work</a>
+        <a class="button" href={url('about')+'#resume'}>View CV</a>
+      </div>
+      <div class="link-group hero-social"><ExternalLink href={github}>GitHub</ExternalLink><ExternalLink href={linkedin}>LinkedIn</ExternalLink></div>
+    </div>
+    <div class="hero-visual"><Circuit /></div>
+    <div class="hero-foot">
+      <p class="signature">{signature}</p>
+      <a href={url('experience')}>Professional experience </a>
+    </div>
+  </section>
+
+  <section class="shell section-block" id="experience" aria-labelledby="experience-heading">
+    <div class="section-head"><div><p class="eyebrow">Industry experience</p><h2 id="experience-heading">Professional experience</h2></div><a class="text-link" href={url('experience')}>All experience</a></div>
+    <ExperienceList home />
+  </section>
+
+  <section class="section-band" id="projects" aria-labelledby="projects-heading">
+    <div class="shell section-block">
+      <div class="section-head"><div><p class="eyebrow">Projects and research</p><h2 id="projects-heading">Selected engineering work</h2></div><a class="text-link" href={url('projects')}>Project explorer</a></div>
+      <ProjectCard item={projects[0]} featured />
+      <div class="project-grid">{projects.slice(1).map(item => <ProjectCard item={item} />)}</div>
+    </div>
+  </section>
+
+  <section class="shell section-block" id="skills" aria-labelledby="capability-title">
+    <div class="section-head"><h2 id="capability-title">Technical capabilities</h2></div>
+    <Capabilities />
+  </section>
+
+  <section class="section-band" id="certifications">
+    <div class="shell section-block split-band">
+      <div><p class="eyebrow">Microsoft and Cisco Networking Academy</p><h2>Verified credentials</h2><p class="lede">Microsoft security operations certification and Cisco coursework in networking, wireless and automation.</p></div>
+      <a class="button" href={url('credentials')}>View credentials</a>
+    </div>
+  </section>
+
+  <section class="shell section-block split-band" id="contact">
+    <div><h2>Let’s connect</h2><p class="lede">I’m looking for an end-of-studies cybersecurity internship starting in February 2027.</p></div>
+    <a class="button primary" href={url('contact')}>Contact me</a>
+  </section>
+
+</Base>

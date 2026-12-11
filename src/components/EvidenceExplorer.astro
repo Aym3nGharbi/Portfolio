@@ -1,0 +1,68 @@
+---
+import type { Evidence } from '../data/work';
+import { asset } from '../lib/paths';
+import ExternalLink from './ExternalLink.astro';
+import WorkArt from './WorkArt.astro';
+interface Props { entries: Evidence[]; slug: string; }
+const { entries, slug } = Astro.props;
+const all: Evidence[] = [{kind:'Conceptual illustration',title:'Engineering schematic',context:'Original portfolio illustration of the project’s approach.',source:'AG Security Engineering Lab'}, ...entries];
+const id = 'evidence-'+slug;
+---
+<div class="evidence" data-evidence>
+  <div class="evidence-grid">
+    {all.map((entry,index) => <article class="evidence-card">
+      {index === 0 && <WorkArt slug={slug} />}
+      {entry.image && <img class="evidence-preview" src={asset(entry.image)} alt={entry.alt} loading="lazy" decoding="async" />}
+      <div class="evidence-copy">
+        <p class="eyebrow">{entry.kind}</p><h3>{entry.title}</h3><p>{entry.context}</p>
+        <p class="meta">Source · {entry.source}</p>
+        {(entry.image || index === 0) && <button type="button" data-open-evidence={index} hidden aria-label={'Enlarge '+entry.title}>Enlarge</button>}
+        {entry.href && <ExternalLink class="text-link" href={entry.href} aria-label={'Open source: '+entry.title}>Open source</ExternalLink>}
+      </div>
+    </article>)}
+  </div>
+  <dialog aria-labelledby={id+'-title'} class="evidence-dialog">
+    <header class="dialog-header"><h3 id={id+'-title'}>Evidence viewer</h3><form method="dialog"><button type="submit" autofocus>Close</button></form></header>
+    <div class="dialog-content">
+      {all.map((entry,index) => (entry.image || index === 0) && <figure data-evidence-slide={index} hidden>
+        {entry.image ? <img src={asset(entry.image)} alt={entry.alt} loading="lazy" decoding="async" /> : <WorkArt slug={slug} />}
+        <figcaption><strong>{entry.title}</strong><br />{entry.kind} · {entry.source}<br />{entry.context}</figcaption>
+      </figure>)}
+    </div>
+    <div class="dialog-nav"><button type="button" data-evidence-prev>Previous</button><span aria-live="polite" data-evidence-position></span><button type="button" data-evidence-next>Next</button></div>
+  </dialog>
+</div>
+<script>
+  for (const explorer of document.querySelectorAll('[data-evidence]')) {
+    const dialog = explorer.querySelector('dialog');
+    const slides = Array.from(explorer.querySelectorAll<HTMLElement>('[data-evidence-slide]'));
+    const previous = explorer.querySelector<HTMLButtonElement>('[data-evidence-prev]');
+    const next = explorer.querySelector<HTMLButtonElement>('[data-evidence-next]');
+    const output = explorer.querySelector('[data-evidence-position]');
+    if (!dialog || !previous || !next || !output) continue;
+    let index = 0;
+    let opener: HTMLButtonElement | undefined;
+    const select = (selection: number) => {
+      index = (selection + slides.length) % slides.length;
+      slides.forEach((slide, i) => { slide.hidden = i !== index; });
+      output.textContent = (index + 1) + ' of ' + slides.length;
+    };
+    previous.hidden = next.hidden = slides.length < 2;
+    previous.addEventListener('click', () => select(index - 1));
+    next.addEventListener('click', () => select(index + 1));
+    dialog.addEventListener('keydown', (event) => {
+      if (slides.length < 2) return;
+      if (event.key === 'ArrowLeft') select(index - 1);
+      if (event.key === 'ArrowRight') select(index + 1);
+    });
+    dialog.addEventListener('close', () => opener?.focus());
+    explorer.querySelectorAll<HTMLButtonElement>('[data-open-evidence]').forEach((button) => {
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        opener = button;
+        select(slides.findIndex(slide => slide.dataset.evidenceSlide === button.dataset.openEvidence));
+        dialog.showModal();
+      });
+    });
+  }
+</script>

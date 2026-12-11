@@ -1,0 +1,68 @@
+---
+import '../styles/site.css';
+import ExternalLink from '../components/ExternalLink.astro';
+import { asset, url } from '../lib/paths';
+import { github, linkedin } from '../data/work';
+interface Props { title: string; description: string; path?: string; section?: string; noindex?: boolean; }
+const { title, description, path = '', section = path.split('/')[0] || 'home', noindex = false } = Astro.props;
+const fullTitle = section === 'home' ? 'Aymen Gharbi | Security Engineering Lab' : title + ' | Aymen Gharbi';
+const canonical = new URL(url(path), Astro.site);
+const socialImage = new URL(asset('social.png'), Astro.site);
+const links = [
+  {label:'Home', path:'', key:'home'}, {label:'Experience', path:'experience', key:'experience'},
+  {label:'Projects', path:'projects', key:'projects'}, {label:'Research', path:'research', key:'research'},
+  {label:'Security Labs', path:'security-labs', key:'security-labs'}, {label:'Credentials', path:'credentials', key:'credentials'},
+  {label:'About & CV', path:'about', key:'about'}, {label:'Contact', path:'contact', key:'contact'},
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#141414" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'" />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <title>{fullTitle}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={asset('lab.svg')} />
+    <link rel="sitemap" href={asset('sitemap-index.xml')} />
+    <link rel="preload" href={asset('fonts/space-grotesk.woff2')} as="font" type="font/woff2" crossorigin="anonymous" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AG — Security Engineering Lab" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Aymen Gharbi, Security Engineering Lab, copper circuit on a graphite background" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="shell masthead">
+        <a class="brand" href={url()}><span class="brand-mark" aria-hidden="true">AG</span><span>Security <br />Engineering Lab</span></a>
+        <nav aria-label="Primary" class="desktop-nav">
+          {links.map(({label,path,key}) => <a href={url(path)} aria-current={key === section ? (path === Astro.props.path || key === 'home' ? 'page' : 'location') : undefined}>{label}</a>)}
+        </nav>
+        <details class="mobile-nav">
+          <summary>Menu</summary>
+          <nav aria-label="Primary mobile">
+            {links.map(({label,path,key}) => <a href={url(path)} aria-current={key === section ? 'location' : undefined}>{label}</a>)}
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <a class="brand" href={url()}><span class="brand-mark" aria-hidden="true">AG</span><span>Aymen Gharbi<br /><span class="muted">Security Engineering Lab</span></span></a>
+        <nav aria-label="Footer" class="link-group"><a href={url('about')}>About &amp; CV</a><ExternalLink href={linkedin}>LinkedIn</ExternalLink><ExternalLink href={github}>GitHub</ExternalLink></nav>
+      </div>
+    </footer>
+    <span id="external-link-note" hidden>Opens in a new tab.</span>
+  </body>
+</html>

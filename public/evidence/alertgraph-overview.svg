@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-labelledby="title">
+  <title id="title">Synthetic investigation overview</title>
+  <defs>
+    <linearGradient id="surface" x2="1" y2="1"><stop stop-color="#202020"/><stop offset="1" stop-color="#141414"/></linearGradient>
+    <linearGradient id="node" x2="1" y2="1"><stop stop-color="#2f241c"/><stop offset="1" stop-color="#202020"/></linearGradient>
+    <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#795237" opacity=".4"/></pattern>
+  </defs>
+  <path d="M0 0h720v300H0z" fill="url(#surface)"/>
+  <path d="M0 0h720v300H0z" fill="url(#dots)"/>
+  <path d="M28 25h664v250H28z" fill="none" stroke="#40362F"/>
+  <text x="55" y="68" fill="#E59056" font-family="monospace" font-size="15">AlertGraph</text>
+  <text x="55" y="103" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="27" font-weight="650">Synthetic investigation overview</text>
+  <path d="M231 180h40m-7-7 7 7-7 7m185-7h40m-7-7 7 7-7 7" fill="none" stroke="#E59056" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="55" y="141" width="176" height="78" rx="4" fill="url(#node)" stroke="#795237"/>
+  <text x="143" y="185" text-anchor="middle" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="16">Synthetic alerts</text>
+  <rect x="272" y="141" width="176" height="78" rx="4" fill="url(#node)" stroke="#795237"/>
+  <text x="360" y="185" text-anchor="middle" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="16">Correlation</text>
+  <rect x="489" y="141" width="176" height="78" rx="4" fill="url(#node)" stroke="#795237"/>
+  <text x="577" y="185" text-anchor="middle" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="16">Predicted groups</text>
+  <text x="55" y="253" fill="#B5ACA0" font-family="monospace" font-size="15">Conceptual illustration</text>
+</svg>

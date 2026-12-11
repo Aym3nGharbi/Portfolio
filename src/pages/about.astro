@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { education, languages, volunteering } from '../data/profile';
+import { philosophy, signature, studentStatus, professionalTitle } from '../data/work';
+import { asset, url } from '../lib/paths';
+---
+<Base title="About & CV" description="Meet Aymen Gharbi, a final-year telecommunications engineering student specializing in cybersecurity. Explore his CV, education and community involvement." path="about">
+  <PageIntro label={studentStatus} title="About & CV" description="I’m Aymen Gharbi. I use experimentation and documented evidence to understand where systems fail and how to make them more resilient." />
+  <div class="shell page-body about-body">
+    <section class="about-intro" aria-labelledby="about-heading">
+      <blockquote class="about-quote"><p>{philosophy}</p><cite>Aymen Gharbi</cite></blockquote>
+      <div><p class="eyebrow">{professionalTitle}</p><h2 id="about-heading">{signature}</h2>
+        <p>I’m completing my engineering studies in telecommunications with a cybersecurity specialization. My recent work includes building a read-only identity exposure analyzer, investigating a controlled SOC incident, and testing alert correlation on research datasets.</p>
+        <a class="text-link" href={url('experience')}>Explore my experience</a>
+      </div>
+    </section>
+    <div class="about-details">
+      <section aria-labelledby="education-heading"><h2 id="education-heading">Education</h2>
+        {education.map(item => <article><h3>{item.school}</h3><p>{item.program}</p><p class="meta">{item.period}</p></article>)}
+      </section>
+      <section aria-labelledby="volunteering-heading"><h2 id="volunteering-heading">Volunteering</h2><ul>{volunteering.map(activity => <li>{activity}</li>)}</ul><h3>Languages</h3><ul>{languages.map(language => <li>{language}</li>)}</ul></section>
+    </div>
+    <section class="resume-strip" id="resume" aria-labelledby="resume-heading"><div>
+      <h2 id="resume-heading">CV</h2><p>English CV with experience, selected work, credentials and education.</p>
+    </div><div class="actions"><a class="button primary" href={url('about/resume')}>View CV</a><a class="button" href={asset('aymen-gharbi-resume.pdf')} download>Download CV</a></div></section>
+  </div>
+</Base>

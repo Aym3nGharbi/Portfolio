@@ -1,0 +1,58 @@
+---
+interface Props { slug: string; }
+const { slug } = Astro.props;
+---
+<div class:list={['work-art', 'art-' + slug]} aria-hidden="true">
+  <svg viewBox="0 0 640 280" fill="none" focusable="false">
+    {slug === 'alertgraph' && <>
+      <g class="art-guides"><path d="M48 45v190m102-190v190m105-190v190m105-190v190m105-190v190m105-190v190M48 65h540M48 140h540M48 215h540"/><path stroke-dasharray="3 7" d="M75 100H231M75 178H231M418 91h166m-166 120h166"/></g>
+      <g class="art-lines"><path d="M64 78h86l102 61M64 140h188M64 206h86l102-67M252 139l115-56 105 57 89-45M252 139l116 76 104-75 89 65"/><path opacity=".38" d="M367 83l1 132m-116-76 220 1"/></g>
+      <g class="art-points">{[[64,78],[64,140],[64,206],[150,78],[150,206],[252,139],[367,83],[368,215],[472,140],[561,95],[561,205]].map(([x,y]) => <rect x={x-4} y={y-4} width="8" height="8" transform={'rotate(45 '+x+' '+y+')'}/>)}</g>
+      <rect x="235" y="122" width="34" height="34" rx="2" class="art-node"/><rect x="454" y="122" width="35" height="35" rx="2" class="art-node"/>
+      <text x="41" y="254">EVENTS</text><text x="217" y="254">CORRELATION</text><text x="486" y="254">RECONSTRUCTION</text>
+    </>}
+    {slug === 'azure-zero-trust' && <>
+      <g class="art-lines"><path d="m320 36 184 77-184 74-184-74zM136 113v37l184 75 184-75v-37M136 150v35l184 75 184-75v-35M320 187v73"/><path d="m320 72 95 40-95 40-95-40z" class="art-node"/><path d="M80 182h56m368-69h57M415 112h89m-368 38H74"/></g>
+      <g class="art-points"><circle cx="80" cy="182" r="4"/><circle cx="561" cy="113" r="4"/><circle cx="320" cy="112" r="5"/></g>
+      <text x="113" y="65">WAF</text><text x="482" y="65">FIREWALL</text><text x="523" y="212">NSG</text>
+    </>}
+    {slug === 'wazuh-soc' && <>
+      <g class="art-guides"><path d="M65 70h510M65 130h510M65 190h510"/></g>
+      <g class="art-lines"><path d="M68 150h74l21-41 27 66 26-110 23 85h331"/><path d="M141 150v42m119-42v42m130-42v42m146-42v42"/></g>
+      <g class="art-points">{[141,260,390,536].map(x => <circle cx={x} cy="150" r="6"/>)}</g>
+      <text x="104" y="222">DETECT</text><text x="214" y="222">INVESTIGATE</text><text x="357" y="222">CONTAIN</text><text x="499" y="222">RECOVER</text>
+    </>}
+    {slug === 'ids-ai' && <>
+      <g class="art-guides"><path d="M94 56v158h448M94 80h448M94 120h448M94 160h448"/></g>
+      <g class="art-lines"><path d="m112 175 75-50 82 20 79-56 76 18 96-46"/><path opacity=".55" d="m112 190 75-25 82 6 79-28 76-2 96-59"/></g>
+      <g class="art-points">{[[112,175],[187,125],[269,145],[348,89],[424,107],[520,61]].map(([x,y]) => <circle cx={x} cy={y} r="5"/>)}</g>
+      <text x="94" y="246">FLOW DATA</text><text x="404" y="246">MODEL EVALUATION</text>
+    </>}
+    {slug === 'ai-assisted-security' && <>
+      <g class="art-lines"><path d="M93 68h142l47 47v91H93zM235 68v47h47M122 127h108m-108 26h108m-108 27h65M282 143h72m0 0 71-63m-71 63 71 63"/><path d="M425 56h105v45H425zm0 127h105v45H425z" class="art-node"/><path d="m459 205 10 10 21-25"/></g>
+      <circle class="art-points" cx="354" cy="143" r="6"/><text x="448" y="85">REVIEW</text>
+    </>}
+    {slug === 'aes-crypto' && <>
+      <g class="art-lines"><path d="M65 125h504m-317 0v88h127v-88"/><path d="M95 91h86v67H95zm181 0h86v67h-86zm181 0h86v67h-86z" class="art-node"/><path d="M124 112v25m12-25v25m12-25v25m153-17h38m-38 10h38m146-20v25m12-25v25m12-25v25"/></g>
+      <text x="95" y="192">BLOCK</text><text x="281" y="192">AES-128</text><text x="451" y="192">CIPHERTEXT</text>
+    </>}
+    {slug === 'antiquechain' && <>
+      <g class="art-lines"><path d="M104 140h432"/>{[98,257,416].map(x => <path class="art-node" d={'M'+x+' 105h114v78H'+x+'zm15 18h84m-84 20h84m-84 20h84'}/>)}</g>
+      <text x="99" y="218">REGISTER</text><text x="260" y="218">TRANSFER</text><text x="419" y="218">HISTORY</text>
+    </>}
+    {slug === 'caeea' && <>
+      <g class="art-guides"><path d="M58 52v175m132-175v175m130-175v175m130-175v175m132-175v175M58 81h524M58 139h524M58 197h524"/></g>
+      <g class="art-lines"><path d="M78 81h87l62 58h87m-236 0h236m-236 58h87l62-58m88 0h91l61-58h95m-247 58h247m-247 0h91l61 58h95"/><path d="M278 106h84v66h-84z" class="art-node"/><path d="m301 137 12 12 24-24"/></g>
+      <g class="art-points">{[81,139,197].flatMap(y => [78,562].map(x => <circle cx={x} cy={y} r="5"/>))}</g>
+      <text x="59" y="251">DIRECTORY</text><text x="277" y="251">EVALUATE</text><text x="481" y="251">FINDINGS</text>
+    </>}
+    {slug === 'parcel-content' && <>
+      <g class="art-lines"><path d="M118 73h404v139H118zM118 104h404m-404 40h404m-404 35h404M238 104v108m116-108v108m90-108v108"/><path d="M141 56h148v34H141z" class="art-node"/></g>
+      <text x="156" y="79">REFERENCE</text><text x="138" y="130">ITEM</text><text x="261" y="130">QTY</text><text x="376" y="130">IMG</text><text x="464" y="130">LOC</text>
+    </>}
+    {slug === 'mobile-network-monitoring' && <>
+      <g class="art-lines"><path d="M76 198h488m-470 0v-35h60v35m22 0v-65h60v65m23 0v-91h60v91m22 0V87h60v111m22 0V63h60v135"/><path d="M94 163l112-40 85-29 84-23 87-28" opacity=".5"/></g>
+      <text x="77" y="237">MOBILE NETWORK QUALITY</text>
+    </>}
+  </svg>
+</div>
