@@ -1,0 +1,95 @@
+---
+import { alertVersions, idsSteps, sequences } from '../data/explorers';
+import Steps from './Steps.astro';
+import WorkArt from './WorkArt.astro';
+interface Props { slug: string; }
+const { slug } = Astro.props;
+const sequence = sequences[slug];
+const pair = [
+  ['Initial strict search', '71.5%', '82.9%', '69.4%', '0.706'],
+  ['Final strict search', '73.3%', '83.9%', '70.7%', '0.727'],
+];
+const graphs = [
+  ['Initial ML-only', '223,870', '0.487', '0.222'],
+  ['Manual core + ML bridges', '55,794', '0.492', '0.224'],
+];
+const aesSteps = [
+  {label:'Inputs',title:'Published AES-128-CBC inputs',detail:'Each block contains 16 bytes. This NIST example uses two complete blocks without adding padding. The educational CLI separately demonstrates PKCS#7 padding.'},
+  {label:'Block 1',title:'Chain from the initialization vector',detail:'XOR the first plaintext block with the published IV and encrypt the result using AES-128.'},
+  {label:'Block 2',title:'Chain from the previous ciphertext',detail:'XOR the second plaintext block with the first ciphertext block before AES encryption. A block depends on the chain state.'},
+];
+---
+{slug === 'alertgraph' && <>
+  <h2 id="architecture">Research dashboard</h2>
+  <Steps id="alert" steps={alertVersions} label="AlertGraph research views">
+    <div slot="0">
+      <WorkArt slug="alertgraph" /><p class="meta">Conceptual signal flow · Synthetic observations</p>
+      <details class="synthetic-edge"><summary>Inspect a synthetic relationship</summary>
+        <dl><dt>Observation A</dt><dd>Repeated sign-in failures associated with a fictional account.</dd>
+        <dt>Observation B</dt><dd>A later successful session for the same fictional account.</dd>
+        <dt>Why connect them?</dt><dd>Account and timing support similarity, and the transition is plausible. A reviewer can trace both event references and assess other explanations.</dd></dl>
+      </details>
+    </div>
+    <div slot="1" class="table-wrap" tabindex="0" role="region" aria-label="Pair classification table">
+      <table><caption>V1 pair classification · AIT-ADS scenario folds</caption><thead><tr><th scope="col">Nested search</th><th scope="col">Macro F1</th><th scope="col">Balanced accuracy</th><th scope="col">Average precision</th><th scope="col">MCC</th></tr></thead><tbody>
+        {pair.map(([name,...values]) => <tr><th scope="row">{name}</th>{values.map(value => <td>{value}</td>)}</tr>)}
+      </tbody></table>
+      <p class="meta">F1 balances precision and recall. Balanced accuracy weights each class equally. Average precision summarizes the precision–recall curve. Matthews correlation coefficient (MCC) measures agreement using all four binary classification outcomes.</p>
+    </div>
+    <div slot="2">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Graph reconstruction table">
+        <table><caption>V1 reconstruction · AIT attack nodes</caption><thead><tr><th scope="col">Strategy</th><th scope="col">Incorrect edges</th><th scope="col">B³</th><th scope="col">ARI</th></tr></thead><tbody>
+          {graphs.map(([name,...values]) => <tr><th scope="row">{name}</th>{values.map(value => <td>{value}</td>)}</tr>)}
+        </tbody></table>
+      </div>
+      <p class="meta">B³ evaluates grouping by item. Adjusted Rand index (ARI) compares cluster assignments with chance correction. Both are reported on meta-alerts.</p>
+    </div>
+  </Steps>
+</>}
+{slug === 'ids-ai' && <>
+  <h2 id="architecture">Network classification explorer</h2>
+  <Steps id="ids" steps={idsSteps} label="IDS-AI experiment stages">
+    <div slot="4" class="model-chart" aria-label="Model comparison">
+      {[
+        { title:'Accuracy', scores:[['Random Forest',99.73],['XGBoost',99.79]] as const },
+        { title:'Macro F1', scores:[['Random Forest',93.30],['XGBoost',90.18]] as const },
+      ].map(group => <section><h4>{group.title}</h4>
+        {group.scores.map(([name,score]) => <div class="meter-row"><span>{name}</span><meter min="0" max="100" value={score} aria-label={name+' '+group.title}></meter><span>{score.toFixed(2)}%</span></div>)}
+      </section>)}
+      <p class="meta">Scale 0–100%. Values come from the saved notebook outputs documented in the public README.</p>
+    </div>
+  </Steps>
+</>}
+{slug === 'aes-crypto' && <>
+  <h2 id="architecture">AES block explorer</h2>
+  <p>Known-answer example from NIST SP 800-38A, Appendix F.2.1.</p>
+  <Steps id="aes" steps={aesSteps} label="AES block processing">
+    <dl slot="0" class="hex-list"><dt>Key</dt><dd><code>2b7e151628aed2a6abf7158809cf4f3c</code></dd><dt>IV</dt><dd><code>000102030405060708090a0b0c0d0e0f</code></dd></dl>
+    <dl slot="1" class="hex-list"><dt>Plaintext block 1</dt><dd><code>6bc1bee22e409f96e93d7e117393172a</code></dd><dt>Expected ciphertext</dt><dd><code>7649abac8119b246cee98e9b12e9197d</code></dd></dl>
+    <dl slot="2" class="hex-list"><dt>Plaintext block 2</dt><dd><code>ae2d8a571e03ac9c9eb76fac45af8e51</code></dd><dt>Expected ciphertext</dt><dd><code>5086cb9b507219ee95db113a917678b2</code></dd></dl>
+  </Steps>
+</>}
+{sequence && <>
+  <h2 id="architecture">{sequence.title}</h2>
+  <p>{sequence.intro}</p>
+  {slug === 'parcel-content' && <figure class="layer-diagram">
+    <div class="layer outer">Presentation / API <div class="layer">Application <div class="layer domain-core">Domain</div></div></div>
+    <div class="layer adapter">Infrastructure adapter</div>
+    <figcaption>Conceptual dependency diagram. Application and infrastructure depend inward on domain contracts. The Angular interface calls the Presentation API.</figcaption>
+  </figure>}
+  {slug === 'caeea' && <figure class="architecture-figure"><WorkArt slug="caeea" /><figcaption>Conceptual CAEEA architecture. Directory context flows through the evaluation stages into documented findings and diagnostics.</figcaption></figure>}
+  {slug === 'azure-zero-trust' && <figure class="azure-map">
+    <dl>
+      <div><dt>Application access</dt><dd>User → Application Gateway WAF / TLS → Application VM → Docker / Nginx</dd></div>
+      <div><dt>Administration</dt><dd>Administrator → Point-to-Site VPN / Entra ID → Segmented VNet</dd></div>
+      <div><dt>Security services</dt><dd>NSGs at subnet boundaries · Azure Firewall for routed flows · Key Vault for certificate material</dd></div>
+      <div><dt>Application delivery</dt><dd>GitHub Actions → Self-hosted runner → Application container and health check</dd></div>
+    </dl>
+    <figcaption>Conceptual view of the documented responsibilities. Paths are simplified to show the control layers.</figcaption>
+  </figure>}
+  <Steps id={slug} steps={sequence.steps} label={sequence.title} />
+</>}
+{slug === 'mobile-network-monitoring' && <>
+  <h2 id="architecture">Monitoring architecture</h2>
+  <ol class="flow-list"><li>Prepared KPI data</li><li>Python analysis</li><li>Flask and Matplotlib views</li></ol>
+</>}

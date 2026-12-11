@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projects } from '../data/work';
+---
+<Base title="Security Labs" description="Controlled security labs covering alert correlation, Azure defense, incident response, application-security review and cryptography." path="security-labs">
+  <PageIntro title="Security labs" description="Explore controlled defensive exercises and educational implementations, with a clear record of what each test established." />
+  <section class="shell page-body" aria-label="Lab case studies">
+    <div class="project-grid">{projects.filter(item => item.lab).map(item => <ProjectCard item={item} />)}</div>
+  </section>
+</Base>

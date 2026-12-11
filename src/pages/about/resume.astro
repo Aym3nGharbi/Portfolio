@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import ExternalLink from '../../components/ExternalLink.astro';
+import { asset, url } from '../../lib/paths';
+import { credentials, education, languages, volunteering } from '../../data/profile';
+import { experiences, github, linkedin, professionalEmail, projects } from '../../data/work';
+
+const experienceHighlights: Record<string, string> = {
+  caeea: 'Built a read-only Microsoft Entra ID analyzer in PowerShell 7 and Microsoft Graph across 13 modules. Implemented 52 identity controls, 12 Conditional Access checks (103 assertions), and 14 exposure detections. Ran 1,867 checks in 25 offline suites and validated 52 catalogue cases offline, including 35 also tested live.',
+  'parcel-content': 'Built a Parcel Content module with Angular 18, PrimeNG and C#/.NET 8 in an existing four-layer Clean Architecture application using CQRS, MediatR and EF Core. Added internal and external reference searches for products, quantities, images and locations, plus loading, missing-result and empty-input feedback.',
+};
+
+const projectHighlights: Record<string, string> = {
+  alertgraph: 'Co-built hybrid alert correlation with Wazuh and Sysmon integration. The final V1 pair classifier reached 73.3% macro F1, 0.727 MCC and 70.7% average precision across eight AIT-ADS scenarios in development evaluation.',
+  'azure-zero-trust': 'Co-built Azure defense in depth using Terraform, network segmentation, WAF, Firewall, Entra ID VPN and Key Vault. Automated Docker/Nginx application delivery with GitHub Actions. The current infrastructure repository has seven Terraform modules.',
+  'wazuh-soc': 'Coordinated INC-001 as Incident Manager, tracking triage through containment and verifying technical recovery in a controlled Wazuh lab.',
+};
+const highlights = projects.filter(item => item.slug in projectHighlights);
+const skills = [
+  ['Security operations and research', 'Wazuh, Sysmon, SIEM, alert correlation, MITRE ATT&CK, scikit-learn'],
+  ['Identity and cloud security', 'Microsoft Entra ID, IAM, Conditional Access, MFA, PIM, Microsoft Graph, Azure WAF, Azure Firewall, NSGs, VPN, Azure Key Vault'],
+  ['Engineering and automation', 'PowerShell 7, Python, Terraform, Docker, Git, GitHub Actions, C#, .NET 8, Angular 18, PrimeNG, JavaScript'],
+];
+---
+<Base title="CV" description="Aymen Gharbi’s English CV, including professional experience, security engineering projects and credentials." path="about/resume">
+  <div class="shell resume-wrap">
+    <div class="actions resume-actions"><a class="button" href={url('about')}>About &amp; CV</a><a class="button primary" href={asset('aymen-gharbi-resume.pdf')} download>Download CV</a></div>
+    <article class="resume-paper">
+      <header>
+        <h1>Aymen Gharbi</h1>
+        <p><strong>Final-year Telecommunications Engineering student · Cybersecurity</strong></p>
+        <p class="resume-contact"><a href={`mailto:${professionalEmail}`}>{professionalEmail}</a> <ExternalLink href={linkedin}>linkedin.com/in/gharbi-aymen</ExternalLink> <ExternalLink href={github}>github.com/Aym3nGharbi</ExternalLink></p>
+        <p>Focused on identity security, cloud infrastructure and security operations. Seeking an end-of-studies cybersecurity internship from February 2027.</p>
+      </header>
+      <section><h2>Professional experience</h2>
+        {experiences.map(item => <div><h3>{item.organization} · {item.role}</h3><p class="meta">{item.period}</p><p>{experienceHighlights[item.slug]}</p></div>)}
+      </section>
+      <section><h2>Selected projects</h2>
+        {highlights.map(item => <div><h3>{item.repository ? <ExternalLink href={item.repository}>{item.title}</ExternalLink> : item.title} <span>· {item.role}</span></h3><p>{projectHighlights[item.slug]}</p></div>)}
+      </section>
+      <section><h2>Technical Skills</h2><ul>
+        {skills.map(([domain, tools]) => <li><strong>{domain}</strong> · {tools}</li>)}
+      </ul></section>
+      <section><h2>Education</h2>
+        {education.map(item => <div><h3>{item.school} <span>· {item.period}</span></h3><p>{item.program}</p></div>)}
+      </section>
+      <section><h2>Credentials</h2><ul>
+        {credentials.map(item => <li><ExternalLink href={item.href}>{item.title}</ExternalLink> · {item.issuer} · {item.date}</li>)}
+      </ul></section>
+      <section><h2>Community and languages</h2><ul>{volunteering.map(activity => <li>{activity}</li>)}</ul><p>{languages.join(' / ')}</p></section>
+    </article>
+  </div>
+</Base>

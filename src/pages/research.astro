@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projects } from '../data/work';
+---
+<Base title="Research" description="Explore AlertGraph’s experimental correlation results and IDS-AI’s offline network traffic classification study." path="research">
+  <PageIntro title="Security research" description="Two studies that test how well a model can connect alerts or classify network traffic, and where the experimental evidence stops." />
+  <section class="shell page-body research-list" aria-label="Research projects">
+    {projects.filter(item => item.research).map(item => <ProjectCard item={item} featured />)}
+  </section>
+</Base>

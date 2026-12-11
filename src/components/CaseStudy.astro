@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import ExternalLink from './ExternalLink.astro';
+import WorkArt from './WorkArt.astro';
+import Tags from './Tags.astro';
+import TechnicalExplorer from './TechnicalExplorer.astro';
+import EvidenceExplorer from './EvidenceExplorer.astro';
+import type { Work } from '../data/work';
+import { workPath } from '../data/work';
+import { url } from '../lib/paths';
+interface Props { item: Work; }
+const { item } = Astro.props;
+const experience = item.type === 'experience';
+const outline = [['overview','Overview'],['architecture','Architecture'],['results','Results'],['evidence','Evidence'],['limitations','Limitations']];
+---
+<Base title={item.title} description={item.summary} path={workPath(item)} section={experience ? 'experience' : 'projects'}>
+  <header class="shell case-hero">
+    <div>
+      <a class="breadcrumb" href={url(experience ? 'experience' : 'projects')}>{experience ? 'All experience' : 'All projects'}</a>
+      <p class="eyebrow">{item.organization ? item.organization+' · '+item.role : item.domain}</p>
+      <h1>{item.title}</h1>
+      <p class="lede">{item.summary}</p>
+      {item.period && <p class="meta">{item.period}</p>}
+      <Tags items={item.tech} />
+    </div>
+    <figure class="case-art"><WorkArt slug={item.slug} /><figcaption>Conceptual illustration</figcaption></figure>
+  </header>
+
+  <div class="shell case-body">
+    <nav class="case-outline" aria-label="Case study sections"><ul>{outline.map(([id,label]) => <li><a href={'#'+id}>{label}</a></li>)}</ul></nav>
+    <div class="case-sections">
+      <section aria-labelledby="overview" class="case-section">
+        <h2 id="overview">Project overview</h2><p>{item.problem}</p>
+        <h3>My contribution</h3><p class="meta">{item.role}</p><p>{item.contribution}</p>
+        {item.collaborators && <p class="meta">{item.collaborators}</p>}
+      </section>
+      <section aria-labelledby="architecture" class="case-section">
+        <TechnicalExplorer slug={item.slug} />
+        <h3>Engineering decisions</h3><p>{item.decisions}</p>
+        <h3>Implementation</h3><p>{item.implementation}</p>
+      </section>
+      <section aria-labelledby="results" class="case-section">
+        <h2 id="results">Results</h2><p>{item.results}</p>
+        {item.slug === 'caeea' && <dl class="stats">
+          {[[13,'Modules'],[52,'Identity controls'],[12,'Conditional Access checks'],[103,'Assertions'],[14,'Exposure detections'],[25,'Offline test suites'],['1,867','Automated checks'],[52,'Catalogue cases offline'],[35,'Catalogue cases live']].map(([value,label]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>}
+      </section>
+      <section aria-labelledby="evidence" class="case-section">
+        <h2 id="evidence">Evidence explorer</h2>
+        <EvidenceExplorer entries={item.evidence} slug={item.slug} />
+      </section>
+      <section aria-labelledby="limitations" class="case-section">
+        <h2 id="limitations">Limitations</h2><p>{item.limitations}</p>
+        <h3>Lessons learned</h3><p>{item.lessons}</p>
+      </section>
+      <section class="case-section">
+        <h2>Project links</h2>
+        <div class="actions">
+          {item.repository && <ExternalLink class="button primary" href={item.repository}>View GitHub repository</ExternalLink>}
+          {item.demo && <ExternalLink class="button" href={item.demo}>Open external demo</ExternalLink>}
+          <a class="button" href={url(experience ? 'experience' : 'projects')}>{experience ? 'Back to experience' : 'Back to projects'}</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>

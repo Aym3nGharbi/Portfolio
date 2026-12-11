@@ -1,0 +1,48 @@
+---
+import type { Step } from '../data/explorers';
+interface Props { id: string; steps: Step[]; label: string; }
+const { id, steps, label } = Astro.props;
+---
+<div class="steps" data-steps>
+  <ol class="step-controls" aria-label={label}>
+    {steps.map((item,index) => <li><a href={'#'+id+'-'+index} aria-controls={id+'-'+index} data-step-link>{item.label}</a></li>)}
+  </ol>
+  <div class="step-panels">
+    {steps.map((item,index) => <section id={id+'-'+index} data-step-panel class="step-panel" aria-labelledby={id+'-title-'+index}>
+      <h3 id={id+'-title-'+index}>{item.title}</h3>
+      <p>{item.detail}</p>
+      {item.note && <p class="step-note">{item.note}</p>}
+      <slot name={String(index)} />
+    </section>)}
+  </div>
+  <p class="sr-only" data-step-status aria-live="polite"></p>
+</div>
+<script>
+  for (const explorer of document.querySelectorAll('[data-steps]')) {
+    const controls = Array.from(explorer.querySelectorAll<HTMLAnchorElement>('[data-step-link]'));
+    const panels = Array.from(explorer.querySelectorAll<HTMLElement>('[data-step-panel]'));
+    const status = explorer.querySelector('[data-step-status]');
+    const select = (hash: string, announce = false) => {
+      for (const control of controls) {
+        if (control.hash === hash) control.setAttribute('aria-current', 'step');
+        else control.removeAttribute('aria-current');
+      }
+      for (const panel of panels) {
+        panel.hidden = '#' + panel.id !== hash;
+        if (announce && !panel.hidden && status) status.textContent = panel.querySelector('h3')?.textContent ?? '';
+      }
+    };
+    select(panels.some(panel => '#'+panel.id === location.hash) ? location.hash : controls[0].hash);
+    explorer.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      const anchor = event.target.closest<HTMLAnchorElement>('[data-step-link]');
+      if (!anchor || !(event instanceof MouseEvent) || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      select(anchor.hash, true);
+      history.replaceState(null, '', anchor.hash);
+    });
+    window.addEventListener('hashchange', () => {
+      if (controls.some(control => control.hash === location.hash)) select(location.hash);
+    });
+  }
+</script>
