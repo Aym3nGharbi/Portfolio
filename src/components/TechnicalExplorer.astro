@@ -2,6 +2,7 @@
 import { alertVersions, idsSteps, sequences } from '../data/explorers';
 import Steps from './Steps.astro';
 import WorkArt from './WorkArt.astro';
+import HadoopExplorer from './HadoopExplorer.astro';
 interface Props { slug: string; }
 const { slug } = Astro.props;
 const sequence = sequences[slug];
@@ -69,6 +70,7 @@ const aesSteps = [
     <dl slot="2" class="hex-list"><dt>Plaintext block 2</dt><dd><code>ae2d8a571e03ac9c9eb76fac45af8e51</code></dd><dt>Expected ciphertext</dt><dd><code>5086cb9b507219ee95db113a917678b2</code></dd></dl>
   </Steps>
 </>}
+{slug === 'hadoop-kerberos-security' && <HadoopExplorer />}
 {sequence && <>
   <h2 id="architecture">{sequence.title}</h2>
   <p>{sequence.intro}</p>

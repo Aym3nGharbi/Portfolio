@@ -41,6 +41,17 @@ const outline = [['overview','Overview'],['architecture','Architecture'],['resul
       </section>
       <section aria-labelledby="results" class="case-section">
         <h2 id="results">Results</h2><p>{item.results}</p>
+        {item.slug === 'hadoop-kerberos-security' && <div class="table-wrap">
+          <table>
+            <caption>Original WebHDFS assessment · before and after hardening</caption>
+            <thead><tr><th scope="col">Test</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Unauthorized read</th><td>HTTP 200 OK</td><td>HTTP 401</td></tr>
+              <tr><th scope="row">Unauthorized replacement</th><td>HTTP 201 Created</td><td>HTTP 401</td></tr>
+            </tbody>
+          </table>
+          <p class="meta">The after-hardening requests lacked valid Kerberos authentication. Results apply to the two operations under the tested conditions.</p>
+        </div>}
         {item.slug === 'caeea' && <dl class="stats">
           {[[13,'Modules'],[52,'Identity controls'],[12,'Conditional Access checks'],[103,'Assertions'],[14,'Exposure detections'],[25,'Offline test suites'],['1,867','Automated checks'],[52,'Catalogue cases offline'],[35,'Catalogue cases live']].map(([value,label]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>}

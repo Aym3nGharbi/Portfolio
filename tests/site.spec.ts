@@ -5,7 +5,7 @@ const navigation = ['Home','Experience','Projects','Research','Security Labs','C
 const routes = [
   '', 'experience/', 'projects/', 'research/', 'security-labs/', 'credentials/', 'about/', 'contact/', 'about/resume/',
   'experience/caeea/', 'experience/parcel-content/', 'projects/alertgraph/', 'projects/azure-zero-trust/', 'projects/wazuh-soc/',
-  'projects/ids-ai/', 'projects/ai-assisted-security/', 'projects/aes-crypto/', 'projects/antiquechain/', 'projects/mobile-network-monitoring/',
+  'projects/ids-ai/', 'projects/ai-assisted-security/', 'projects/aes-crypto/', 'projects/antiquechain/', 'projects/mobile-network-monitoring/', 'projects/hadoop-kerberos-security/',
 ];
 const a11yTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -113,7 +113,7 @@ test('contact shows a native email link and the existing contact channels', asyn
 
 test('catalogue combines domain, technology and search and supports reset', async ({ page }) => {
   await page.goto('./projects/');
-  await expect(page.getByText('8 projects shown')).toBeVisible();
+  await expect(page.getByText('9 projects shown')).toBeVisible();
   await page.getByLabel('Domain', { exact: true }).selectOption('Cloud security');
   await expect(page.getByText('1 project shown')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Azure Zero Trust Infrastructure' })).toBeVisible();
@@ -137,6 +137,83 @@ test('capabilities are keyboard-operable and link to related work', async ({ pag
   await expect(page.getByRole('heading', {name:'Identity & Access Management'})).toBeVisible();
   await expect(page.getByRole('heading', {name:'Security Operations', exact:true})).toBeHidden();
   await expect(page.getByRole('region', {name:'Identity & Access Management'}).getByRole('link', {name:'Conditional Access Effective Exposure Analyzer'})).toHaveAttribute('href', '/Portfolio/experience/caeea/');
+});
+
+test('Hadoop is discoverable through projects, labs and capabilities', async ({ page }) => {
+  const title = 'Hadoop & Kerberos Security Lab';
+  const path = '/Portfolio/projects/hadoop-kerberos-security/';
+  await page.goto('./projects/');
+  await page.getByLabel('Domain', { exact: true }).selectOption('Infrastructure security');
+  await page.getByLabel('Technology', { exact: true }).selectOption('Kerberos');
+  await page.getByRole('searchbox').fill('WebHDFS Podman');
+  await expect(page.getByText('1 project shown')).toBeVisible();
+  await page.getByRole('link', {name:'Read case study: ' + title}).click();
+  await expect(page).toHaveURL(new RegExp(path + '$'));
+  await expect(page.getByRole('heading', {name:title, level:1})).toBeVisible();
+
+  await page.goto('./security-labs/');
+  await expect(page.getByRole('link', {name:title, exact:true})).toHaveAttribute('href', path);
+  await page.goto('./research/');
+  await expect(page.getByRole('link', {name:title, exact:true})).toHaveCount(0);
+  await page.goto('./');
+  for (const domain of ['Identity & Access Management','Cloud & Infrastructure Security','DevSecOps & Automation']) {
+    await page.getByRole('link', {name:domain, exact:true}).click();
+    await expect(page.getByRole('region', {name:domain}).getByRole('link', {name:title})).toHaveAttribute('href', path);
+  }
+});
+
+test('Hadoop documents the assessment, hardening and bounded validation', async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('./projects/hadoop-kerberos-security/');
+  await expect(page).toHaveTitle('Hadoop & Kerberos Security Lab | Aymen Gharbi');
+  for (const name of ['Project overview','My contribution','Hadoop security explorer','Engineering decisions','Implementation','Results','Evidence explorer','Limitations','Lessons learned']) {
+    await expect(page.getByRole('heading', {name, exact:true})).toBeVisible();
+  }
+  await expect(page.getByText('Developed by Aymen Gharbi and Safa Marzouk.')).toBeVisible();
+  await expect(page.getByRole('list', {name:'Original assessment request flow'})).toContainText('NameNode');
+  const explorer = page.getByRole('list', {name:'Hadoop security assessment stages'});
+  const steps = [
+    ['Identity','Authorization relied on an unverified identity'],
+    ['Impact','Confidentiality and integrity of the synthetic fixture'],
+    ['Hardening','Kerberos establishes the identity boundary'],
+    ['Validation','Unauthenticated requests were rejected'],
+    ['Podman deployment','Repeatable deployment and verification'],
+  ];
+  for (const [label, heading] of steps) {
+    const step = explorer.getByRole('link', {name:label, exact:true});
+    await step.focus();
+    await page.keyboard.press('Enter');
+    await expect(step).toHaveAttribute('aria-current','step');
+    await expect(page.getByRole('heading', {name:heading})).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  }
+  await expect(page.getByRole('list', {name:'Hardened lab request flow'})).toContainText('Podman · DataNode');
+  await expect(page.getByText('Hadoop KMS', {exact:true}).last()).toBeVisible();
+  await expect(page.getByText('Bundle lifecycle and checks')).toBeVisible();
+  const results = page.getByRole('table', {name:/Original WebHDFS assessment/});
+  await expect(results.getByRole('row', {name:/Unauthorized read/}).getByRole('cell')).toHaveText(['HTTP 200 OK','HTTP 401']);
+  await expect(results.getByRole('row', {name:/Unauthorized replacement/}).getByRole('cell')).toHaveText(['HTTP 201 Created','HTTP 401']);
+  expect((await new AxeBuilder({page}).withTags(a11yTags).analyze()).violations).toEqual([]);
+});
+
+test('Hadoop evidence distinguishes original captures from diagrams', async ({ page }) => {
+  await page.goto('./projects/hadoop-kerberos-security/');
+  const evidence = page.getByRole('region', {name:'Evidence explorer'});
+  await expect(evidence.getByText('Authentic capture', {exact:true})).toHaveCount(2);
+  await expect(evidence.getByText('Conceptual illustration', {exact:true})).toHaveCount(1);
+  const readback = evidence.getByRole('button', {name:'Enlarge Synthetic transaction readback'});
+  await readback.click();
+  const dialog = page.getByRole('dialog', {name:'Evidence viewer'});
+  const capture = dialog.getByRole('img');
+  await expect(capture).toHaveAccessibleName(/synthetic transaction 2.*9999/);
+  await expect.poll(() => capture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await dialog.getByRole('button', {name:'Next'}).click();
+  await expect(capture).toHaveAccessibleName(/401 Authentication required/);
+  await expect.poll(() => capture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  expect((await new AxeBuilder({ page }).include('dialog').withTags(a11yTags).analyze()).violations).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(readback).toBeFocused();
 });
 
 test('case studies expose real controls and boundaries', async ({ page }) => {
@@ -284,7 +361,7 @@ test('content and navigation remain available with JavaScript disabled', async (
     await expect(page.getByRole('img', {name:'Signals become engineering solutions'})).toBeVisible();
     await expect(page.getByRole('heading', {name:'Security Operations', exact:true})).toBeVisible();
     await page.goto(new URL('projects/',baseURL).href);
-    await expect(page.getByText('8 projects shown')).toBeVisible();
+    await expect(page.getByText('9 projects shown')).toBeVisible();
     await expect(page.getByRole('heading', {name:'4G/5G Network Monitoring'})).toBeVisible();
     await expect(page.locator('[data-filters]')).toHaveAttribute('inert', '');
   } finally { await context.close(); }

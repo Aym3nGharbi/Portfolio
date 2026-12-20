@@ -8,7 +8,9 @@ Aymen Gharbi’s personal cybersecurity engineering portfolio covers security op
 
 ## Experience and case studies
 
-The experience pages cover identity security at Consultim-IT and full-stack engineering at CASE Tunisia. Nine main case studies document the decisions, results and limitations behind that work and seven selected projects. A supplemental 4G/5G monitoring project rounds out the catalogue.
+The experience pages cover identity security at Consultim-IT and full-stack engineering at CASE Tunisia. Ten main case studies document the decisions, results and limitations behind that work and eight selected projects. A supplemental 4G/5G monitoring project rounds out the catalogue.
+
+The [Hadoop & Kerberos Security Lab](https://aym3ngharbi.github.io/Portfolio/projects/hadoop-kerberos-security/) follows an isolated WebHDFS security assessment, Kerberos hardening and a later autonomous Podman deployment. The case study includes original architecture diagrams, two cropped terminal captures and the documented before and after results.
 
 The main interactions include:
 
@@ -72,6 +74,6 @@ If the first rollout must be reverted, revert the release commit on `main` and r
 
 ## Security, privacy and reuse
 
-The static build serves first-party assets with a meta Content Security Policy. Contact uses a standard email link and public profile links. The build contains the public CV and original technical illustrations. Project evidence links point to their source repositories. Private reports and working material stay outside the public repository and build.
+The static build serves first-party assets with a meta Content Security Policy. Contact uses a standard email link and public profile links. The build contains the public CV, original technical illustrations and selected evidence excerpts with attribution. Project evidence links point to their source repositories. Private reports and working material stay outside the public repository and build.
 
 Project source, portfolio content and original visuals are provided for viewing. Contact the owner for permission to reuse or redistribute them. Third-party fonts and credential marks are subject to their respective terms.

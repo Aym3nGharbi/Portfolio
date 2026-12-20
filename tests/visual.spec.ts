@@ -8,6 +8,7 @@ const views = [
   ['','selected-work','#projects'],
   ['projects/','project-explorer',''],
   ['projects/alertgraph/','alertgraph',''],
+  ['projects/hadoop-kerberos-security/','hadoop',''],
   ['experience/caeea/','caeea',''],
   ['credentials/','credentials',''],
   ['about/','about-resume',''],
@@ -25,6 +26,9 @@ for (const width of widths) test('capture ' + width + 'px @visual', async ({ pag
     if (element) await page.locator(element).screenshot({path:folder+'/'+name+'.png', animations:'disabled'});
     else await page.screenshot({path:folder+'/'+name+'.png', fullPage:true, animations:'disabled'});
   }
+  await page.goto('./projects/hadoop-kerberos-security/');
+  await page.getByRole('link', {name:'Podman deployment'}).click();
+  await page.locator('#hadoop-5 figure').screenshot({path:folder+'/hadoop-podman.png', animations:'disabled'});
   await page.goto('./');
   const circuit = page.locator('[data-circuit]');
   await expect(circuit).toHaveAttribute('data-animated','');
