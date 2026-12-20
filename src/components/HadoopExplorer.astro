@@ -1,0 +1,88 @@
+---
+import { hadoopSteps } from '../data/explorers';
+import Steps from './Steps.astro';
+
+const controls = [
+  ['MIT Kerberos', 'Verifies user and service identities through tickets issued by the KDC.'],
+  ['SPNEGO', 'Uses Kerberos for WebHDFS authentication over HTTP.'],
+  ['HTTPS / TLS', 'Protects web traffic in transit and lets clients verify the server certificate.'],
+  ['RPC and block transfers', 'Configure privacy for Hadoop RPC and HDFS block transfers.'],
+  ['Permissions and ACLs', 'Determine filesystem access for authenticated identities.'],
+  ['Service authorization and block tokens', 'Restrict Hadoop service calls and access to HDFS blocks.'],
+  ['Hadoop KMS and encryption zone', 'Apply key access policy and protect the fixture at rest using a 256-bit key.'],
+  ['HDFS audit configuration', 'Records filesystem access decisions for review.'],
+];
+
+const lifecycle = [
+  ['verifier-archives.sh', 'Checks the release image, five scripts and original instructions against the seven SHA-256 entries in the bundle manifest.'],
+  ['install.sh', 'Checks Podman and bundle integrity, imports the image, creates separate volumes and initializes installation secrets with networking disabled.'],
+  ['start.sh', 'Starts the container, waits for HDFS initialization and runs the security verifier.'],
+  ['verify.sh', 'Checks a Kerberos-authenticated HDFS read, the encryption key and mode metadata, and the SHA-256 of decrypted readback. It uses the local TLS trust file for both NameNode requests and expects 401 without authentication and 200 with SPNEGO.'],
+  ['stop.sh', 'Stops the Hadoop services and the container while preserving the volumes.'],
+];
+---
+<h2 id="architecture">Hadoop security explorer</h2>
+<p>Follow the original assessment, the hardening decisions and the later verification workflow.</p>
+<Steps id="hadoop" steps={hadoopSteps} label="Hadoop security assessment stages">
+  <figure slot="0" class="architecture-figure hadoop-map">
+    <ol aria-label="Original assessment request flow">
+      <li><strong>Windows client</strong><span>WebHDFS over HTTP · client-declared identity</span></li>
+      <li><strong>Kali Linux · NameNode</strong><span>Checks HDFS permissions using the declared identity and redirects file-content requests.</span></li>
+      <li><strong>Kali Linux · DataNode</strong><span>Serves the redirected content request from HDFS blocks.</span></li>
+    </ol>
+    <figcaption>Conceptual illustration of the original Hadoop 3.0.0 assessment. The permissions protected the synthetic transaction dataset only as reliably as the identity presented to HDFS.</figcaption>
+  </figure>
+  <dl slot="3" class="hadoop-details">
+    {controls.map(([name, purpose]) => <div><dt>{name}</dt><dd>{purpose}</dd></div>)}
+  </dl>
+  <div slot="5">
+    <figure class="architecture-figure hadoop-map">
+      <ol aria-label="Hardened lab request flow">
+        <li><strong>Client</strong><span>Uses a Kerberos ticket to negotiate authentication over HTTPS.</span></li>
+        <li><strong>Podman · NameNode</strong><span>Serves WebHDFS metadata, applies HDFS authorization and directs content access.</span></li>
+        <li><strong>Podman · DataNode</strong><span>Serves HDFS blocks over the protected data path. The HDFS volume preserves namespace and block state.</span></li>
+      </ol>
+      <dl class="hadoop-details hadoop-services">
+        <div><dt>Kerberos KDC</dt><dd>Issues tickets. WebHDFS services use Kerberos to verify identity.</dd></div>
+        <div><dt>Hadoop KMS</dt><dd>Governs access to the encryption-zone key. HDFS persists encrypted file data.</dd></div>
+        <div><dt>Private volume</dt><dd>Holds installation-specific Kerberos and TLS material and KMS state.</dd></div>
+      </dl>
+      <figcaption>Conceptual illustration of the later Linux deployment. The NameNode and DataNode HTTPS listeners are published. The KDC, RPC and KMS stay inside the container.</figcaption>
+    </figure>
+    <h4>Bundle lifecycle and checks</h4>
+    <dl class="hadoop-details">
+      {lifecycle.map(([script, purpose]) => <div><dt><code>{script}</code></dt><dd>{purpose}</dd></div>)}
+    </dl>
+  </div>
+</Steps>
+
+<style>
+  .hadoop-map ol {
+    list-style: none;
+    display: grid;
+    gap: 1.25rem;
+    padding: 1rem;
+  }
+  .hadoop-map li, .hadoop-details > div {
+    position: relative;
+    padding: .55rem .75rem;
+    border-left: 2px solid var(--copper);
+    background: var(--graphite);
+  }
+  .hadoop-map li + li::before {
+    content: "";
+    position: absolute;
+    top: -1.05rem;
+    left: 1rem;
+    width: .55rem;
+    height: .75rem;
+    background: var(--copper);
+    clip-path: polygon(37% 0, 63% 0, 63% 55%, 100% 55%, 50% 100%, 0 55%, 37% 55%);
+  }
+  .hadoop-map span, .hadoop-details dd { display: block; color: var(--muted); }
+  .hadoop-details { display: grid; gap: .5rem; margin-top: .8rem; }
+  .hadoop-details dt { font-weight: 600; }
+  .hadoop-details dd { margin: .15rem 0 0; }
+  .hadoop-details code { overflow-wrap: anywhere; }
+  .hadoop-services { margin: 0; padding: 0 1rem 1rem; }
+</style>

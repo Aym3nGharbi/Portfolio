@@ -48,6 +48,8 @@ const ids = account + '/IDS-AI-Intrusion-Detection';
 const appsec = account + '/AI-assisted-bug-hunting-lab';
 const aes = account + '/AES-CryptoProject';
 const antique = account + '/AntiqueChain-DApp';
+const hadoop = account + '/Hadoop-Kerberos-Security-Lab';
+const hadoopVersion = hadoop + '/blob/v1.0.0';
 const network = account + '/projet-reseau-mobile';
 const antiqueDemo = 'https://aym3ngharbi.github.io/AntiqueChain-DApp/';
 
@@ -164,6 +166,28 @@ export const work: Work[] = [
     evidence:[
       {kind:'Conceptual illustration',title:'Local catalogue',context:'Original diagram of the catalogue and declared ownership history. The linked capture shows the application on a local Hardhat network with demonstration records.',source:'Portfolio illustration based on the AntiqueChain public repository',image:'evidence/antique-collection.svg',alt:'The catalogue displays a registered item and its declared ownership history',href:antique+'/blob/HEAD/assets/screenshots/collection.png'},
       {kind:'External demo',title:'Public catalogue interface',context:'External static application. Public browsing depends on the configured RPC.',source:'AntiqueChain on GitHub Pages',href:antiqueDemo},
+    ],
+  },
+  {
+    slug:'hadoop-kerberos-security', title:'Hadoop & Kerberos Security Lab', domain:'Infrastructure security',
+    summary:'Assessed WebHDFS identity spoofing in an isolated Hadoop lab, measured the impact on synthetic data, and validated Kerberos-based hardening.',
+    tech:['Hadoop 3.0.0','HDFS','WebHDFS','Kerberos','SPNEGO','Hadoop KMS','TLS','Podman','Bash','SHA-256'],
+    type:'project', role:'Security assessment and infrastructure hardening co-developer', collaborators:'Developed by Aymen Gharbi and Safa Marzouk.', lab:true, repository:hadoop,
+    problem:'HDFS enforced restrictive file permissions in the original lab. WebHDFS in simple authentication mode could apply those permissions using a client-declared identity without verifying it. An unverified owner identity was enough to expose a synthetic transaction file to unauthorized reads and replacement.',
+    contribution:'We built the isolated Hadoop assessment environment, examined how WebHDFS handled identity, and measured the impact on confidentiality and integrity. We implemented and tested Kerberos and complementary controls, then packaged a hardened lab with automated deployment and verification.',
+    decisions:'Keep authorization checks in HDFS and establish identity before those checks run. Use Kerberos with SPNEGO at the web boundary, then protect network traffic, blocks and encryption keys through separate controls.',
+    implementation:'The original assessment used a Windows client and a Kali Linux server. The later autonomous build packages Hadoop 3.0.0 and its security services in a single Podman container on Linux. It generates installation-specific security material and persists it separately from HDFS data.',
+    results:'The baseline tests recorded HTTP 200 for an unauthorized read and HTTP 201 for unauthorized replacement. A server-side readback confirmed that a synthetic transaction amount changed from 2500 to 9999. After hardening, requests without valid Kerberos authentication received HTTP 401 for both operations.',
+    limitations:'Hadoop 3.0.0 is a legacy release. Both phases ran in controlled labs, and the autonomous deployment uses one DataNode. The assessment covers the specific read and replacement requests tested. The automated verifier covers one identity, one file and one NameNode metadata operation inside the container. Multi-role authorization and host-side DataNode redirects remain outside that coverage. The work establishes no production audit or certification.',
+    lessons:'File permissions depend on a trustworthy identity. Verify the authentication boundary first, then test authorization, transport, encryption and logging against their own requirements. Repeatable deployment and scoped assertions make the results easier to review.',
+    evidence:[
+      {kind:'Authentic capture',title:'Synthetic transaction readback',context:'Cropped server-side HDFS output after the replacement test. The highlighted fixture amount is 9999. The original amount, 2500, is recorded in the presentation.',source:'Original Hadoop assessment presentation by Aymen Gharbi and Safa Marzouk · slide 9',image:'evidence/hadoop-readback.webp',alt:'Server-side readback shows synthetic transaction 2 with an amount of 9999.'},
+      {kind:'Authentic capture',title:'Kerberos challenge after hardening',context:'Cropped response headers from the post-hardening read test. The server returned HTTP 401 and advertised Negotiate authentication.',source:'Original Hadoop assessment presentation by Aymen Gharbi and Safa Marzouk · slide 11',image:'evidence/hadoop-kerberos-rejection.webp',alt:'Terminal response shows HTTP/1.1 401 Authentication required and WWW-Authenticate: Negotiate.'},
+      {kind:'Documented result',title:'Assessment and automated checks',context:'Describes the before and after experiments and the scope of the separate in-container verifier.',source:'Hadoop lab validation notes · v1.0.0',href:hadoopVersion+'/docs/validation.md'},
+      {kind:'Public documentation',title:'Podman topology and trust boundaries',context:'Describes the packaged services, published listeners and persistent storage. Includes the source architecture diagram.',source:'Hadoop lab architecture notes · v1.0.0',href:hadoopVersion+'/docs/architecture.md'},
+      {kind:'Public documentation',title:'Autonomous security verifier',context:'Checks HDFS access with Kerberos, encryption metadata, decrypted readback integrity and the HTTPS authentication boundary.',source:'Hadoop lab verify.sh · v1.0.0',href:hadoopVersion+'/lab/verify.sh'},
+      {kind:'Public documentation',title:'Installation and isolation notes',context:'Lists the Linux and Podman prerequisites and explains how the release is run on an isolated lab host.',source:'Hadoop lab README · v1.0.0',href:hadoopVersion+'/README.md#download--deploy-the-complete-lab'},
+      {kind:'Public documentation',title:'Versioned lab bundle',context:'Offline release with its checksum manifest and third-party notices.',source:'Hadoop lab public release · v1.0.0',href:hadoop+'/releases/tag/v1.0.0'},
     ],
   },
   {

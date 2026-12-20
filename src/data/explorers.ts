@@ -1,6 +1,15 @@
 export type Step = { label: string; title: string; detail: string; note?: string; };
 export type Sequence = { title: string; intro: string; steps: Step[]; };
 
+export const hadoopSteps: Step[] = [
+  {label:'Assessment',title:'Original Windows and Kali assessment',detail:'A Windows client used PowerShell and curl to exercise WebHDFS on a Kali Linux server running Apache Hadoop 3.0.0. The NameNode served namespace and permission checks. For file content, WebHDFS redirected the client to the DataNode that served the blocks.'},
+  {label:'Identity',title:'Authorization relied on an unverified identity',detail:'The protected directory denied the visitor identity. The same permissions granted access when the service accepted an unverified claim to the owner identity. Simple authentication left HDFS without a trustworthy identity to authorize.'},
+  {label:'Impact',title:'Confidentiality and integrity of the synthetic fixture',detail:'The assessment confirmed an unauthorized read of the synthetic transactions.csv fixture and replacement of its contents. A separate server-side readback confirmed the change in a transaction amount from 2500 to 9999.'},
+  {label:'Hardening',title:'Kerberos establishes the identity boundary',detail:'MIT Kerberos issues tickets for lab identities and services. SPNEGO uses Kerberos to authenticate WebHDFS clients, so the authorization decision can rely on a verified identity. The complementary controls protect transport, storage and access decisions.'},
+  {label:'Validation',title:'Unauthenticated requests were rejected',detail:'The hardened lab returned HTTP 401 for the tested read and replacement requests without valid Kerberos authentication. The read response included a Negotiate challenge. These results measure the authentication boundary for the two requests in the assessment.',note:'The before and after comparison and cropped response evidence appear in Results and Evidence.'},
+  {label:'Podman deployment',title:'Repeatable deployment and verification',detail:'The later amd64 Linux package runs Hadoop 3.0.0, an MIT Kerberos KDC and Hadoop KMS in one Podman container. It generates security material per installation and uses separate persistent volumes for HDFS state and secrets.',note:'The autonomous verifier expects an authenticated HTTP 200 for a read-only NameNode metadata request. That check is separate from the unauthorized HTTP 200 observed in the original assessment.'},
+];
+
 export const sequences: Record<string, Sequence> = {
   'caeea': {
     title:'Analysis process', intro:'Illustrative flow using a fictional identity and policy context. Every step runs locally as a static example.',
